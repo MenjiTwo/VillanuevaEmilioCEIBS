@@ -1,20 +1,26 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using InventoryMvcApp.Data;
 using InventoryMvcApp.Models;
 
 namespace InventoryMvcApp.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly AppDbContext _context;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(AppDbContext context)
     {
-        _logger = logger;
+        _context = context;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        ViewBag.CategoryCount = await _context.Categories.CountAsync();
+        ViewBag.EquipmentCount = await _context.Equipments.CountAsync();
+        ViewBag.BorrowerCount = await _context.Borrowers.CountAsync();
+        ViewBag.ActiveBorrowCount = await _context.BorrowRecords.CountAsync(b => !b.IsReturned);
         return View();
     }
 
